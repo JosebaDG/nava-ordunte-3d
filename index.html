@@ -20,8 +20,8 @@
     <section id="fallback" hidden aria-label="Vista cartográfica alternativa">
       <img id="fallback-image" alt="Ortofoto oficial del entorno de Nava de Ordunte">
       <div class="origin-marker" aria-hidden="true"></div>
+      <p class="fallback-credit">Ortofotos PNOA © <a href="https://www.ign.es/">IGN/CNIG</a> · CC BY 4.0</p>
     </section>
-    <div class="vignette" aria-hidden="true"></div>
 
     <nav class="topbar" aria-label="Navegación principal">
       <button id="brand-home" class="brand" aria-label="Volver al origen"><span class="brand-mark">N</span><span><strong>Nava de Ordunte</strong><small>Valle de Mena · Burgos</small></span></button>
@@ -35,29 +35,30 @@
       <p class="intro">Sobrevuela el relieve, sigue caminos reales y descubre un paisaje rodeado de montañas.</p>
       <div class="welcome-actions">
         <button id="fly" class="cta" disabled><span>Explorar el valle</span><b>↗</b></button>
-        <label class="ghost" for="gpx"><span>Cargar mi ruta</span><b>＋</b></label>
-        <input id="gpx" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml">
+        <button class="ghost" type="button" data-gpx><span>Cargar mi ruta</span><b>＋</b></button>
       </div>
       <div class="promise"><span><b>3D</b> Relieve real</span><span><b>GPX</b> Rutas propias</span><span><b>∞</b> Memoria viva</span></div>
     </section>
 
-    <div class="map-tools" aria-label="Herramientas del mapa">
+    <input id="gpx" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml" aria-label="Archivo GPX" hidden>
+    <div class="map-tools" role="group" aria-label="Herramientas del mapa">
       <button id="home" disabled title="Volver al origen"><span>⌾</span><small>Origen</small></button>
       <button id="layer" disabled title="Cambiar visualización"><span>◇</span><small>Relieve</small></button>
+      <button type="button" data-gpx title="Cargar una ruta GPX"><span>＋</span><small>Ruta</small></button>
       <button id="info-toggle" title="Abrir guía"><span>?</span><small>Guía</small></button>
     </div>
     <aside id="status" class="status loading" role="status" aria-live="polite"><span class="spinner"></span><span id="status-text">Dibujando el territorio…</span></aside>
   </main>
 
   <div id="menu-scrim" class="scrim" hidden></div>
-  <aside id="site-menu" class="site-menu" aria-hidden="true">
+  <aside id="site-menu" class="site-menu" role="dialog" aria-modal="true" aria-label="Menú" aria-hidden="true" inert>
     <div class="menu-head"><div><small>Nava de Ordunte</small><strong>Explora el territorio</strong></div><button id="menu-close" aria-label="Cerrar menú">×</button></div>
     <nav class="mobile-nav" aria-label="Secciones"><button data-section="discover"><span>01</span> Descubre <b>→</b></button><button data-section="routes"><span>02</span> Rutas <b>→</b></button><button data-section="territory"><span>03</span> Territorio <b>→</b></button><button data-section="project"><span>04</span> Proyecto <b>→</b></button><button data-section="development"><span>05</span> Desarrollo <b>→</b></button></nav>
     <div class="menu-foot"><p>Creado con la comunidad y para la comunidad.</p><a href="https://github.com/JosebaDG/nava-ordunte-3d" target="_blank" rel="noreferrer">Código abierto en GitHub ↗</a><button id="diagnostic-toggle">Diagnóstico técnico</button></div>
   </aside>
 
   <div id="content-scrim" class="scrim" hidden></div>
-  <section id="content-panel" class="content-panel" aria-hidden="true"><button id="content-close" class="panel-close" aria-label="Cerrar apartado">×</button><div id="content-body"></div></section>
+  <section id="content-panel" class="content-panel" role="dialog" aria-modal="true" aria-label="Información" aria-hidden="true" inert><button id="content-close" class="panel-close" aria-label="Cerrar apartado">×</button><div id="content-body"></div></section>
 
   <dialog id="diagnostics" class="diagnostics"><form method="dialog"><button aria-label="Cerrar">×</button></form><p class="kicker">Estado del sistema</p><h2>Diagnóstico técnico</h2><pre id="diagnostic-log">Inicio de diagnóstico…</pre><div class="dialog-actions"><button id="retry" type="button">Reintentar 3D</button><button id="copy-log" type="button">Copiar informe</button></div></dialog>
   <noscript>Esta experiencia necesita JavaScript y un navegador moderno.</noscript>

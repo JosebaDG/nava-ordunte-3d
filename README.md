@@ -2,7 +2,7 @@
 
 Laboratorio **abierto, comunitario y no comercial** para narrar Nava de Ordunte y el Valle de Mena mediante relieve 3D, ortofotografía pública, rutas GPX, fotografía, vídeo y futuros enclaves reconstruidos en 3D.
 
-> Estado: **MVP v0.2 — infraestructura y diagnóstico móvil**. No es todavía la maqueta artística final.
+> Estado: **MVP v0.3.1 — terreno 3D, GPX local y diagnóstico**. No es todavía la maqueta artística final. La matriz de navegadores y los tiempos del hito M0.3 siguen pendientes.
 
 ## Ver el prototipo
 
@@ -30,7 +30,9 @@ El objetivo no es dibujar una línea sobre un mapa genérico. Queremos construir
 | Rutas | GPX leído en el navegador | Privacidad y prototipado sin backend |
 | Hosting | GitHub Pages | Código y proceso públicos |
 
-MapLibre se carga con **dos CDN alternativos**. Si ambos fallan o WebGL no está disponible, la página muestra una ortofoto oficial de respaldo y un diagnóstico copiable, en lugar de quedarse vacía.
+MapLibre se carga con **dos CDN alternativos**. Si ambos fallan, WebGL no está disponible o no responde ninguna capa, la página muestra una ortofoto oficial de respaldo y un diagnóstico copiable, en lugar de quedarse vacía.
+
+El relieve se muestra con una **exageración vertical de ×1,22**, indicada también en el propio mapa.
 
 ## Fuentes y atribución
 
