@@ -25,7 +25,7 @@ El objetivo no es dibujar una línea sobre un mapa genérico. Queremos construir
 | Capa | Tecnología | Motivo |
 |---|---|---|
 | Render cartográfico | MapLibre GL JS 5.24 | WebGL, terreno, cámara y capas abiertas |
-| Imagen | WMTS PNOA máxima actualidad (IGN/CNIG) | Ortofotografía pública y oficial |
+| Imagen | WMTS PNOA máxima actualidad (IGN/CNIG) | Pública y oficial: foto aérea de cerca y satélite Sentinel-2 de lejos, con el color del satélite ajustado para unirlos |
 | Elevación del MVP | Mapterhorn, teselas Terrarium | Arranque rápido sin alojar aún un MDT propio |
 | Rutas | GPX leído en el navegador | Privacidad y prototipado sin backend |
 | Hosting | GitHub Pages | Código y proceso públicos |
@@ -36,7 +36,7 @@ El relieve se muestra con una **exageración vertical de ×1,22**, indicada tamb
 
 ## Fuentes y atribución
 
-- Ortofotos PNOA máxima actualidad: © IGN/CNIG, servicio WMTS, licencia indicada por el servicio **CC BY 4.0 scne.es**.
+- Ortofotos PNOA máxima actualidad e imágenes Sentinel-2: © IGN/CNIG, servicio WMTS, licencia indicada por el servicio **CC BY 4.0 scne.es**.
 - Elevación provisional: © Mapterhorn y las fuentes detalladas en https://mapterhorn.com/attribution/.
 - Motor: MapLibre GL JS, licencia BSD-3-Clause.
 
