@@ -2,7 +2,7 @@
 
 Laboratorio **abierto, comunitario y no comercial** para narrar Nava de Ordunte y el Valle de Mena mediante relieve 3D, ortofotografía pública, rutas GPX, fotografía, vídeo y futuros enclaves reconstruidos en 3D.
 
-> Estado: **MVP v0.2 — infraestructura y diagnóstico móvil**. No es todavía la maqueta artística final.
+> Estado: **MVP v0.3.1 — terreno 3D, GPX local y diagnóstico**. No es todavía la maqueta artística final. La matriz de navegadores y los tiempos del hito M0.3 siguen pendientes.
 
 ## Ver el prototipo
 
@@ -25,16 +25,18 @@ El objetivo no es dibujar una línea sobre un mapa genérico. Queremos construir
 | Capa | Tecnología | Motivo |
 |---|---|---|
 | Render cartográfico | MapLibre GL JS 5.24 | WebGL, terreno, cámara y capas abiertas |
-| Imagen | WMTS PNOA máxima actualidad (IGN/CNIG) | Ortofotografía pública y oficial |
+| Imagen | WMTS PNOA máxima actualidad (IGN/CNIG) | Pública y oficial: foto aérea de cerca y satélite Sentinel-2 de lejos, con el color del satélite ajustado para unirlos |
 | Elevación del MVP | Mapterhorn, teselas Terrarium | Arranque rápido sin alojar aún un MDT propio |
 | Rutas | GPX leído en el navegador | Privacidad y prototipado sin backend |
 | Hosting | GitHub Pages | Código y proceso públicos |
 
-MapLibre se carga con **dos CDN alternativos**. Si ambos fallan o WebGL no está disponible, la página muestra una ortofoto oficial de respaldo y un diagnóstico copiable, en lugar de quedarse vacía.
+MapLibre se carga con **dos CDN alternativos**. Si ambos fallan, WebGL no está disponible o no responde ninguna capa, la página muestra una ortofoto oficial de respaldo y un diagnóstico copiable, en lugar de quedarse vacía.
+
+El relieve se muestra con una **exageración vertical de ×1,22**, indicada también en el propio mapa.
 
 ## Fuentes y atribución
 
-- Ortofotos PNOA máxima actualidad: © IGN/CNIG, servicio WMTS, licencia indicada por el servicio **CC BY 4.0 scne.es**.
+- Ortofotos PNOA máxima actualidad e imágenes Sentinel-2: © IGN/CNIG, servicio WMTS, licencia indicada por el servicio **CC BY 4.0 scne.es**.
 - Elevación provisional: © Mapterhorn y las fuentes detalladas en https://mapterhorn.com/attribution/.
 - Motor: MapLibre GL JS, licencia BSD-3-Clause.
 
