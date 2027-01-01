@@ -2,7 +2,7 @@
 
 Laboratorio **abierto, comunitario y no comercial** para narrar Nava de Ordunte y el Valle de Mena mediante relieve 3D, ortofotografía pública, rutas GPX, fotografía, vídeo y futuros enclaves reconstruidos en 3D.
 
-> Estado: **MVP v0.3.1 — terreno 3D, GPX local y diagnóstico**. No es todavía la maqueta artística final. La matriz de navegadores y los tiempos del hito M0.3 siguen pendientes.
+> Estado: **MVP v0.4.0 — terreno 3D con reserva oficial, atmósfera, GPX local y diagnóstico**. No es todavía la maqueta artística final. La matriz de navegadores y los tiempos del hito M0.3 siguen pendientes.
 
 ## Ver el prototipo
 
@@ -27,17 +27,21 @@ El objetivo no es dibujar una línea sobre un mapa genérico. Queremos construir
 | Render cartográfico | MapLibre GL JS 5.24 | WebGL, terreno, cámara y capas abiertas |
 | Imagen | WMTS PNOA máxima actualidad (IGN/CNIG) | Pública y oficial: foto aérea de cerca y satélite Sentinel-2 de lejos, con el color del satélite ajustado para unirlos |
 | Elevación del MVP | Mapterhorn, teselas Terrarium | Arranque rápido sin alojar aún un MDT propio |
+| Elevación de reserva | Servicio XYZ MDT05 del IGN/CNIG, Terrain-RGB | Mantiene el relieve si Mapterhorn no responde; menos detalle |
 | Rutas | GPX leído en el navegador | Privacidad y prototipado sin backend |
 | Hosting | GitHub Pages | Código y proceso públicos |
 
 MapLibre se carga con **dos CDN alternativos**. Si ambos fallan, WebGL no está disponible o no responde ninguna capa, la página muestra una ortofoto oficial de respaldo y un diagnóstico copiable, en lugar de quedarse vacía.
 
-El relieve se muestra con una **exageración vertical de ×1,22**, indicada también en el propio mapa.
+El relieve se muestra con una **exageración vertical de ×1,22**, indicada también en el propio mapa. La luz del sombreado queda fija al terreno (desde el suroeste), así que las sombras no giran con la cámara. El cielo y la bruma son decorativos: no representan una hora ni una meteorología reales.
+
+Si Mapterhorn falla o no entrega teselas en 10 segundos, el mapa comprueba la reserva del IGN y, si responde, cambia a ella y lo avisa. La reserva cubre el valle y su entorno (de 5,4° O a 2° O y de 41,7° N a 43,6° N); fuera de esa zona el terreno se ve plano. **Reintentar mapa 3D** vuelve a probar Mapterhorn.
 
 ## Fuentes y atribución
 
 - Ortofotos PNOA máxima actualidad e imágenes Sentinel-2: © IGN/CNIG, servicio WMTS, licencia indicada por el servicio **CC BY 4.0 scne.es**.
 - Elevación provisional: © Mapterhorn y las fuentes detalladas en https://mapterhorn.com/attribution/.
+- Elevación de reserva: MDT05-cob1 2008-2015 CC-BY 4.0 scne.es, servicio `xyz-mdt.idee.es`.
 - Motor: MapLibre GL JS, licencia BSD-3-Clause.
 
 No se utilizan teselas de Google. Antes de incorporar una fuente nueva se documentarán licencia, atribución, límites de caché y compatibilidad con distribución pública.
