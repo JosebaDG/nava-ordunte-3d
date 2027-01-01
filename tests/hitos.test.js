@@ -8,7 +8,8 @@ const shapes=id=>features.filter(f=>f.properties.hito===id);
 test('cada hito tiene un contorno, una silueta y todos sus datos con fuente',()=>{
   const ids=H.SCENES.slice(1).map(s=>s.id).sort();
   assert.equal(H.SCENES[0].id,'valle');
-  assert.deepEqual(features.map(f=>f.properties.hito).sort(),ids);
+  // Los canales no llevan contorno propio: su trazado está en data/agua.geojson.
+  assert.deepEqual(features.map(f=>f.properties.hito).sort(),ids.filter(id=>!id.startsWith('agua-')));
   assert.deepEqual(Object.keys(relief.siluetas).sort(),ids);
   assert.equal(relief.license,'CC-BY-4.0');
   assert.equal(osm.license,'ODbL-1.0');
@@ -43,7 +44,8 @@ test('la máscara deja un hueco por cada contorno cerrado',()=>{
   assert.equal(part(river,'mask')[0].geometry.coordinates.length,1);
   assert.equal(part(river,'fill').length,0);
   assert.equal(part(all,'line').length,8);
-  assert.deepEqual(H.sceneLayers('#fff').map(l=>l.id),H.SCENE_LAYERS);
+  assert.deepEqual(H.sceneLayers('#fff',true).map(l=>l.id),H.SCENE_LAYERS);
+  assert.ok(!H.sceneLayers('#fff').some(l=>l.id==='hito-comet'));
 });
 
 test('el encuadre centra los puntos y los ajusta al hueco',()=>{

@@ -49,7 +49,7 @@ python3 tools/hitos.py
 | `zalama`, `baljerri`, `kolitza` | Curva de nivel cerrada que rodea la cima, a 1.200, 940 y 800 m (`cota`), sobre el relieve suavizado |
 | `pena` | Línea de mayor altitud entre Peña Mayor y Castro Grande, 12,3 km |
 | `nava` | Núcleo principal de Nava de Ordunte, código 09410003303; el IGN lo llama «Nava» |
-| `siluetas` | 56 altitudes por hito a lo largo de la línea que indica su ficha |
+| `siluetas` | 56 altitudes por hito a lo largo de la línea que indica su ficha. Las tres `agua-*` siguen los canales de `agua.geojson` |
 
 Las curvas se eligieron para que se reconozca la forma del monte. No son límites administrativos ni de protección.
 

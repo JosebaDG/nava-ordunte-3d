@@ -39,6 +39,7 @@
         <button id="scene-start" class="cta" type="button" data-scene disabled><span>Recorrer el valle</span><b>▶&#xFE0E;</b></button>
         <button id="fly" class="ghost" type="button" disabled><span>Ir a mi aire</span><b>↗</b></button>
       </div>
+      <p class="sound-note">El recorrido suena. Puedes silenciarlo cuando quieras.</p>
       <div class="promise"><span><b>3D</b> Relieve real</span><span><b>GPX</b> Rutas propias</span><span><b>∞</b> Memoria viva</span></div>
     </section>
 
@@ -56,6 +57,7 @@
         <button id="water-toggle" class="profile-toggle" type="button" aria-expanded="true" aria-controls="water-body"><strong>Caminos del agua</strong><i aria-hidden="true"></i></button>
         <div id="water-body">
           <div id="water-list" class="water-list" role="group" aria-label="Canales"></div>
+          <button class="water-fly" type="button" data-scene="agua-entrambasaguas"><b aria-hidden="true">▶&#xFE0E;</b> Seguir el agua</button>
           <p id="water-text" class="water-text" aria-live="polite"></p>
           <p class="water-legend"><span><i class="open" aria-hidden="true"></i>A cielo abierto</span><span><i class="covered" aria-hidden="true"></i>Túnel o tubería</span></p>
           <p class="water-safety">El mapa no acredita que el paso esté permitido. Respeta señales y cortes: en 2025 se tramitaron obras en los canales de <a href="https://www.boe.es/diario_boe/txt.php?id=BOE-B-2025-27391" target="_blank" rel="noreferrer">Maltrana</a> y <a href="https://www.boe.es/diario_boe/txt.php?id=BOE-B-2025-29794" target="_blank" rel="noreferrer">Nava</a>.</p>
@@ -77,6 +79,7 @@
     <section id="scene-root" class="scene" aria-label="El valle en escena" hidden>
       <svg aria-hidden="true"><path id="scene-lines"/><g class="scene-shape"><path id="scene-guide"/><path id="scene-frame"/><g id="scene-aim"><circle r="9"/><path d="M-16,0H-5M5,0H16M0,-16V-5M0,5V16"/></g></g></svg>
       <div id="scene-region" class="scene-region" aria-hidden="true"><span id="scene-place"></span></div>
+      <div id="scene-marks" class="scene-marks" aria-hidden="true"></div>
       <div id="scene-tags" class="scene-tags" role="group" aria-label="Hitos del valle"></div>
       <header class="scene-head">
         <p id="scene-count"></p>
@@ -86,6 +89,7 @@
         <div id="scene-flaps" class="scene-flaps" role="img"></div>
       </header>
       <div class="scene-read" aria-hidden="true"><span id="scene-heading"></span></div>
+      <button id="scene-sound" class="scene-close scene-sound" type="button" aria-pressed="true" aria-label="Sonido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="waves" d="M15 9a4.2 4.2 0 0 1 0 6M17.6 6.5a8 8 0 0 1 0 11"/><path class="mute" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button>
       <button id="scene-close" class="scene-close" type="button" aria-label="Salir del recorrido">×</button>
       <article id="scene-card" class="scene-card" aria-label="Ficha del hito">
         <dl id="scene-facts"></dl>
@@ -121,6 +125,8 @@
   <script src="profile.js" defer></script>
   <script src="water.js" defer></script>
   <script src="hitos.js" defer></script>
+  <script src="vuelo.js" defer></script>
+  <script src="sonido.js" defer></script>
   <script src="escena.js" defer></script>
   <script src="app.js" defer></script>
 </body>
