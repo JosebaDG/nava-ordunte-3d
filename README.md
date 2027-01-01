@@ -2,13 +2,13 @@
 
 Laboratorio **abierto, comunitario y no comercial** para narrar Nava de Ordunte y el Valle de Mena mediante relieve 3D, ortofotografía pública, rutas GPX, fotografía, vídeo y futuros enclaves reconstruidos en 3D.
 
-> Estado: **MVP v0.5.0 — terreno 3D con reserva oficial, atmósfera, GPX local con perfil de elevación y diagnóstico**. No es todavía la maqueta artística final. La matriz de navegadores y los tiempos del hito M0.3 siguen pendientes.
+> Estado: **MVP v0.6.0 — terreno 3D con reserva oficial, atmósfera, caminos del agua, GPX local con perfil de elevación y diagnóstico**. No es todavía la maqueta artística final. La matriz de navegadores y los tiempos del hito M0.3 siguen pendientes.
 
 ## Ver el prototipo
 
 **Web:** https://josebadg.github.io/nava-ordunte-3d/
 
-La aplicación carga un terreno interactivo alrededor de la plaza de Nava de Ordunte, permite revelar el valle con una cámara inclinada, alternar ortofoto/relieve y abrir un GPX sin subirlo a ningún servidor, con su distancia, su desnivel y su perfil de elevación.
+La aplicación carga un terreno interactivo alrededor de la plaza de Nava de Ordunte, permite revelar el valle con una cámara inclinada, alternar ortofoto/relieve, encender los canales del valle y abrir un GPX sin subirlo a ningún servidor, con su distancia, su desnivel y su perfil de elevación.
 
 ## La ambición
 
@@ -29,6 +29,7 @@ El objetivo no es dibujar una línea sobre un mapa genérico. Queremos construir
 | Elevación del MVP | Mapterhorn, teselas Terrarium | Arranque rápido sin alojar aún un MDT propio |
 | Elevación de reserva | Servicio XYZ MDT05 del IGN/CNIG, Terrain-RGB | Mantiene el relieve si Mapterhorn no responde; menos detalle |
 | Rutas | GPX leído en el navegador | Privacidad y prototipado sin backend |
+| Canales | `data/agua.geojson`, extraído de OpenStreetMap | Red hidráulica del valle sin servicios nuevos en tiempo de ejecución |
 | Hosting | GitHub Pages | Código y proceso públicos |
 
 MapLibre se carga con **dos CDN alternativos**. Si ambos fallan, WebGL no está disponible o no responde ninguna capa, la página muestra una ortofoto oficial de respaldo y un diagnóstico copiable, en lugar de quedarse vacía.
@@ -48,8 +49,20 @@ Al abrir un GPX, la página calcula en el propio navegador la distancia, la subi
 
 El cálculo está en `profile.js`.
 
+### Caminos del agua
+
+El botón **Agua** muestra los canales de las centrales de Maltrana, Nava, Ahedillo y Villasuso y el trasvase Cerneja-Ordunte. El trazo continuo es canal a cielo abierto; el discontinuo, túnel o tubería. El archivo de trazados se pide al propio sitio la primera vez que se pulsa.
+
+- **Trazados.** Proceden de OpenStreetMap; detalle y consulta en [`data/README.md`](data/README.md). Contrastados con el relieve de Mapterhorn, los tramos abiertos se mantienen casi en llano, como corresponde a un canal.
+- **Cifras.** Cada ficha enlaza a su fuente. La Confederación Hidrográfica del Cantábrico (CHC) publica dos saltos distintos para la central de Nava, [52 m](https://www.chcantabrico.es/documents/d/guest/centrales-hidroelectricas-en-explotacion) y [26 m](https://www.chcantabrico.es/documents/20143/69538/apendice0601.pdf/699f63a6-dcb8-51c5-df13-2996386e7d9c), así que la ficha no lo indica.
+- **Límites.** El túnel del trasvase es una línea recta de unos 2 km, mientras que el [CEDEX](https://www.miteco.gob.es/content/dam/miteco/es/agua/temas/planificacion-hidrologica/CEH-CEDEX_Trasvases_en_Espa%C3%B1a.pdf) da 1.030 m de túnel: su posición es aproximada.
+- **Paso.** OpenStreetMap recoge sendas o pistas junto a los canales, pero eso no acredita que el paso esté permitido. Hay que respetar señales y cortes.
+
+El código está en `water.js`.
+
 ## Fuentes y atribución
 
+- Canales, azudes y centrales: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia **ODbL 1.0**. `data/agua.geojson` se distribuye con esa licencia, no con la MIT del código.
 - Ortofotos PNOA máxima actualidad e imágenes Sentinel-2: © IGN/CNIG, servicio WMTS, licencia indicada por el servicio **CC BY 4.0 scne.es**.
 - Elevación provisional: © Mapterhorn y las fuentes detalladas en https://mapterhorn.com/attribution/.
 - Elevación de reserva: MDT05-cob1 2008-2015 CC-BY 4.0 scne.es, servicio `xyz-mdt.idee.es`.
@@ -89,6 +102,8 @@ No se utilizan teselas de Google. Antes de incorporar una fuente nueva se docume
 
 - [ ] Catálogo versionado de rutas y metadatos.
 - [x] Perfil de elevación, distancia y desnivel.
+- [x] Caminos del agua: canales, túneles y centrales.
+- [ ] Vuelo de cámara «Seguir el agua».
 - [ ] Puntos de interés.
 - [ ] Editor de hitos, fotografías y fragmentos de vídeo.
 - [ ] Travelings diseñados, no simples seguimientos automáticos del GPX.
@@ -122,7 +137,7 @@ python3 -m http.server 8080
 
 Abre `http://localhost:8080`. La aplicación necesita Internet mientras use los servicios remotos de imagen y elevación.
 
-Para comprobar el cálculo del perfil, con Node.js (probado con la versión 26) y sin instalar nada más:
+Para comprobar el cálculo del perfil y los datos de los canales, con Node.js (probado con la versión 26) y sin instalar nada más:
 
 ```bash
 node --test tests/*.test.js

@@ -1,8 +1,8 @@
 'use strict';
-const CONFIG={version:'0.5.0',exaggeration:1.22,origin:[-3.269525,43.1545417],overview:{center:[-3.272,43.145],zoom:12.35,pitch:74,bearing:-28},mapLibre:['https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js','https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js'],orthophoto:'https://www.ign.es/wmts/pnoa-ma?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=OI.OrthoimageCoverage&STYLE=default&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg',fallback:'https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:4326&BBOX=43.11,-3.33,43.19,-3.21&WIDTH=1200&HEIGHT=1000&FORMAT=image/jpeg'};
-const SECTIONS={discover:{kicker:'Descubre',title:'Un valle que se revela a cada paso',lead:'Entre los Montes de Ordunte y la Peña de Mena, el paisaje forma un gran anfiteatro natural. Esta experiencia nace para recorrerlo desde el aire y volver después a sus caminos.',cards:[['Sobrevuela','Inclina, gira y acércate al relieve para comprender el territorio.'],['Sigue una ruta','Abre un archivo GPX y contémplalo directamente sobre las montañas.'],['Detente','Los futuros hitos unirán cada lugar con fotografía, vídeo e historia.'],['Comparte','El código y el proceso están abiertos para que la comunidad participe.']],html:'<h3>Sobre el relieve</h3><p>Las alturas se muestran exageradas ×1,22 para que las formas del valle se lean mejor. No es una representación a escala real.</p>'},routes:{kicker:'Rutas',title:'Los caminos cuentan el paisaje',lead:'Senderos familiares, grandes travesías y recorridos históricos se convertirán en relatos geográficos: trazado, desnivel, vistas y memoria del camino.',html:'<h3>Ahora mismo</h3><p>Pulsa <strong>Ruta</strong> en la barra del mapa, en cualquier momento, y selecciona un GPX. Se procesa dentro de tu dispositivo y aparece sobre el relieve sin enviarse a ningún servidor.</p><p>Verás también su distancia, su desnivel y su perfil: desliza el dedo por la gráfica para seguir el camino en el mapa.</p><h3>En construcción</h3><ul><li>Catálogo comunitario de recorridos.</li><li>Puntos de interés a lo largo del camino.</li><li>Vuelos de cámara diseñados para cada ruta.</li><li>Fotografías y vídeos ligados al lugar.</li></ul>'},territory:{kicker:'Territorio',title:'Paisaje, historia y memoria viva',lead:'Calzadas, caminos, canales hidroeléctricos, montes y agua forman una sola historia. El mapa será la puerta de entrada, no el destino final.',cards:[['Paisaje','Relieve, bosque, embalse y vistas que explican el efecto de anfiteatro.'],['Caminos históricos','Calzadas, Camino de Santiago y conexiones antiguas del valle.'],['Ingeniería del agua','Canales y elementos hidroeléctricos integrados en el territorio.'],['Memoria local','Relatos, imágenes y conocimiento aportado con contexto y permiso.']]},project:{kicker:'El proyecto',title:'De la comunidad para la comunidad',lead:'Una plataforma abierta y no comercial para conocer, recorrer y preservar el Valle de Mena con rigor geográfico y una narrativa visual a su altura.',html:'<h3>Principios</h3><ul><li>Datos públicos y atribución visible.</li><li>Verdad geográfica antes que espectáculo.</li><li>Privacidad, seguridad y protección del patrimonio.</li><li>Accesibilidad y funcionamiento progresivo.</li></ul><h3>Participa</h3><p>Sigue el desarrollo y propone mejoras en <a href="https://github.com/JosebaDG/nava-ordunte-3d" target="_blank" rel="noreferrer">GitHub ↗</a>.</p>'},development:{kicker:'Desarrollo abierto',title:'Cada avance quedará documentado',lead:'El repositorio muestra decisiones, experimentos, errores y resultados para que el método pueda aprenderse y reproducirse en otros territorios.',html:'<div class="timeline"><article><b>v0.3 · Experiencia y terreno</b><small>Motor 3D corregido, portada inmersiva, navegación responsiva y GPX local.</small></article><article><b>Siguiente · MDT del CNIG</b><small>Recorte propio, validación altimétrica y niveles de detalle.</small></article><article><b>Después · Maqueta narrativa</b><small>Borde físico, agua, atmósfera y vuelos de cámara.</small></article><article><b>Horizonte · Patrimonio inmersivo</b><small>Rutas editoriales, multimedia y enclaves reconstruidos en 3D.</small></article></div><h3>Documentación</h3><p>Consulta la <a href="https://github.com/JosebaDG/nava-ordunte-3d/blob/main/docs/ROADMAP.md" target="_blank" rel="noreferrer">hoja de ruta completa ↗</a>.</p>'}};
-const $=s=>document.querySelector(s),ui={experience:$('#experience'),status:$('#status'),text:$('#status-text'),log:$('#diagnostic-log'),diagnostics:$('#diagnostics'),map:$('#map'),fallback:$('#fallback'),fallbackImage:$('#fallback-image'),welcome:$('#welcome'),fly:$('#fly'),home:$('#home'),layer:$('#layer'),gpx:$('#gpx'),menu:$('#site-menu'),menuToggle:$('#menu-toggle'),menuClose:$('#menu-close'),menuScrim:$('#menu-scrim'),content:$('#content-panel'),contentBody:$('#content-body'),contentClose:$('#content-close'),contentScrim:$('#content-scrim'),profile:$('#profile'),profileToggle:$('#profile-toggle'),profileChart:$('#profile-chart'),profileCursor:$('#profile-cursor'),profileReadout:$('#profile-readout')};
-let map=null,routeMarker=null,cursorDistance=null,mapReady=false,plainRelief=false,route=null,attempt=0,loadTimer=0,terrainTimer=0,statusTimer=0;const logs=[],scrimTimers=new Map(),openers=new Map();
+const CONFIG={version:'0.6.0',exaggeration:1.22,origin:[-3.269525,43.1545417],overview:{center:[-3.272,43.145],zoom:12.35,pitch:74,bearing:-28},mapLibre:['https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js','https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js'],orthophoto:'https://www.ign.es/wmts/pnoa-ma?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=OI.OrthoimageCoverage&STYLE=default&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg',fallback:'https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:4326&BBOX=43.11,-3.33,43.19,-3.21&WIDTH=1200&HEIGHT=1000&FORMAT=image/jpeg'};
+const SECTIONS={discover:{kicker:'Descubre',title:'Un valle que se revela a cada paso',lead:'Entre los Montes de Ordunte y la Peña de Mena, el paisaje forma un gran anfiteatro natural. Esta experiencia nace para recorrerlo desde el aire y volver después a sus caminos.',cards:[['Sobrevuela','Inclina, gira y acércate al relieve para comprender el territorio.'],['Sigue una ruta','Abre un archivo GPX y contémplalo directamente sobre las montañas.'],['Detente','Los futuros hitos unirán cada lugar con fotografía, vídeo e historia.'],['Comparte','El código y el proceso están abiertos para que la comunidad participe.']],html:'<h3>Sobre el relieve</h3><p>Las alturas se muestran exageradas ×1,22 para que las formas del valle se lean mejor. No es una representación a escala real.</p>'},routes:{kicker:'Rutas',title:'Los caminos cuentan el paisaje',lead:'Senderos familiares, grandes travesías y recorridos históricos se convertirán en relatos geográficos: trazado, desnivel, vistas y memoria del camino.',html:'<h3>Ahora mismo</h3><p>Pulsa <strong>Ruta</strong> en la barra del mapa, en cualquier momento, y selecciona un GPX. Se procesa dentro de tu dispositivo y aparece sobre el relieve sin enviarse a ningún servidor.</p><p>Verás también su distancia, su desnivel y su perfil: desliza el dedo por la gráfica para seguir el camino en el mapa.</p><h3>En construcción</h3><ul><li>Catálogo comunitario de recorridos.</li><li>Puntos de interés a lo largo del camino.</li><li>Vuelos de cámara diseñados para cada ruta.</li><li>Fotografías y vídeos ligados al lugar.</li></ul>'},territory:{kicker:'Territorio',title:'Paisaje, historia y memoria viva',lead:'Calzadas, caminos, canales hidroeléctricos, montes y agua forman una sola historia. El mapa será la puerta de entrada, no el destino final.',cards:[['Paisaje','Relieve, bosque, embalse y vistas que explican el efecto de anfiteatro.'],['Caminos históricos','Calzadas, Camino de Santiago y conexiones antiguas del valle.'],['Ingeniería del agua','Canales, túneles y pequeñas centrales que recorren el valle casi en llano.'],['Memoria local','Relatos, imágenes y conocimiento aportado con contexto y permiso.']],html:'<h3>Caminos del agua</h3><p>El agua del Cadagua y del Ordunte mueve las centrales de Maltrana, Nava y Ahedillo. Buena parte de sus canales se acompaña a pie, pegada a la ladera. Más al oeste, un túnel cruza la divisoria y trae agua de la cuenca del Ebro a la cantábrica.</p><p><button class="panel-action" type="button" data-water>Ver los canales en el mapa</button></p>'},project:{kicker:'El proyecto',title:'De la comunidad para la comunidad',lead:'Una plataforma abierta y no comercial para conocer, recorrer y preservar el Valle de Mena con rigor geográfico y una narrativa visual a su altura.',html:'<h3>Principios</h3><ul><li>Datos públicos y atribución visible.</li><li>Verdad geográfica antes que espectáculo.</li><li>Privacidad, seguridad y protección del patrimonio.</li><li>Accesibilidad y funcionamiento progresivo.</li></ul><h3>Participa</h3><p>Sigue el desarrollo y propone mejoras en <a href="https://github.com/JosebaDG/nava-ordunte-3d" target="_blank" rel="noreferrer">GitHub ↗</a>.</p>'},development:{kicker:'Desarrollo abierto',title:'Cada avance quedará documentado',lead:'El repositorio muestra decisiones, experimentos, errores y resultados para que el método pueda aprenderse y reproducirse en otros territorios.',html:'<div class="timeline"><article><b>v0.3 · Experiencia y terreno</b><small>Motor 3D corregido, portada inmersiva, navegación responsiva y GPX local.</small></article><article><b>Siguiente · MDT del CNIG</b><small>Recorte propio, validación altimétrica y niveles de detalle.</small></article><article><b>Después · Maqueta narrativa</b><small>Borde físico, agua, atmósfera y vuelos de cámara.</small></article><article><b>Horizonte · Patrimonio inmersivo</b><small>Rutas editoriales, multimedia y enclaves reconstruidos en 3D.</small></article></div><h3>Documentación</h3><p>Consulta la <a href="https://github.com/JosebaDG/nava-ordunte-3d/blob/main/docs/ROADMAP.md" target="_blank" rel="noreferrer">hoja de ruta completa ↗</a>.</p>'}};
+const $=s=>document.querySelector(s),ui={experience:$('#experience'),status:$('#status'),text:$('#status-text'),log:$('#diagnostic-log'),diagnostics:$('#diagnostics'),map:$('#map'),fallback:$('#fallback'),fallbackImage:$('#fallback-image'),welcome:$('#welcome'),fly:$('#fly'),home:$('#home'),layer:$('#layer'),gpx:$('#gpx'),menu:$('#site-menu'),menuToggle:$('#menu-toggle'),menuClose:$('#menu-close'),menuScrim:$('#menu-scrim'),content:$('#content-panel'),contentBody:$('#content-body'),contentClose:$('#content-close'),contentScrim:$('#content-scrim'),profile:$('#profile'),profileToggle:$('#profile-toggle'),profileChart:$('#profile-chart'),profileCursor:$('#profile-cursor'),profileReadout:$('#profile-readout'),water:$('#water'),waterToggle:$('#water-toggle'),waterButton:$('#water-button'),waterList:$('#water-list'),waterText:$('#water-text')};
+let map=null,routeMarker=null,cursorDistance=null,mapReady=false,plainRelief=false,route=null,attempt=0,loadTimer=0,terrainTimer=0,statusTimer=0;const water={on:false,data:null,selected:null,markers:[]};const logs=[],scrimTimers=new Map(),openers=new Map();
 function log(message,data){const line=`${new Date().toLocaleTimeString('es-ES')} · ${message}${data?` · ${String(data)}`:''}`;logs.push(line);ui.log.textContent=logs.join('\n');console.info('[Nava 3D]',message,data||'')}
 function status(message,type='loading'){
   clearTimeout(statusTimer);
@@ -12,11 +12,11 @@ function status(message,type='loading'){
   if(type==='ready'||(type==='error'&&mapReady))statusTimer=setTimeout(()=>ui.status.classList.add('quiet'),type==='error'?9000:5000);
   log(message);
 }
-function controls(on){[ui.fly,ui.home,ui.layer].forEach(b=>b.disabled=!on)}
+function controls(on){[ui.fly,ui.home,ui.layer,ui.waterButton].forEach(b=>b.disabled=!on)}
 function webGL(){try{const c=document.createElement('canvas'),gl=c.getContext('webgl2')||c.getContext('webgl');log(gl?`WebGL disponible: ${gl.getParameter(gl.VERSION)}`:'WebGL no disponible');return Boolean(gl)}catch(error){log('Comprobación gráfica fallida',error.message);return false}}
 function loadScript(url,timeout=9000){return new Promise((resolve,reject)=>{const s=document.createElement('script'),timer=setTimeout(()=>{s.remove();reject(Error(`Tiempo agotado: ${url}`))},timeout);s.src=url;s.async=true;s.crossOrigin='anonymous';s.onload=()=>{clearTimeout(timer);resolve(url)};s.onerror=()=>{clearTimeout(timer);s.remove();reject(Error(`No responde: ${url}`))};document.head.appendChild(s)})}
 async function ensureMapLibre(){if(window.maplibregl?.Map)return;for(const source of CONFIG.mapLibre){try{status('Preparando la vista tridimensional…');await loadScript(source);if(window.maplibregl?.Map){log('Motor cargado',source);return}}catch(error){log('Fuente alternativa necesaria',error.message)}}throw Error('No ha sido posible cargar el motor cartográfico.')}
-function destroyMap(){clearTimeout(loadTimer);clearTimeout(terrainTimer);mapReady=false;routeMarker=null;ui.profile.hidden=true;if(map){try{map.remove()}catch(error){log('Cierre del mapa incompleto',error.message)}map=null}}
+function destroyMap(){clearTimeout(loadTimer);clearTimeout(terrainTimer);mapReady=false;routeMarker=null;ui.profile.hidden=true;ui.water.hidden=true;water.markers=[];if(map){try{map.remove()}catch(error){log('Cierre del mapa incompleto',error.message)}map=null}}
 function fallback(reason){
   log('Vista alternativa activada',reason);
   destroyMap();
@@ -73,7 +73,7 @@ function useReserveTerrain(current){
   current.addSource('reserveHillshade',RESERVE);
   current.setTerrain({source:'reserveTerrain',exaggeration:CONFIG.exaggeration});
   current.removeLayer('hillshade');
-  current.addLayer(hillshade('reserveHillshade'),current.getLayer('route-shadow')?'route-shadow':undefined);
+  current.addLayer(hillshade('reserveHillshade'),['water-halo','route-shadow'].find(id=>current.getLayer(id)));
   current.removeSource('terrainSource');
   current.removeSource('hillshadeSource');
 }
@@ -89,6 +89,7 @@ function watchLayers(current){
     mapReady=true;
     controls(true);
     log('Mapa cargado');
+    if(water.on&&water.data)showWater(!route);
     if(route)drawRoute(route.lines,route.name);
     else if(!failed.size)status(reserve==='active'?'El valle está listo con el relieve de reserva del IGN, algo menos detallado.':'El valle está listo. Explora el relieve o carga una ruta.','ready');
     if(failed.size)warn();
@@ -201,15 +202,15 @@ const meters=value=>`${Math.round(value).toLocaleString('es-ES')} m`;
 const kilometers=value=>`${(value/1000).toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1})} km`;
 function routePadding(){
   const{clientWidth:width,clientHeight:height}=ui.map,side=Math.min(70,width*.15);
-  const bottom=height-ui.profile.getBoundingClientRect().top+20;
-  return{top:Math.min(100,height*.2),bottom:Math.min(bottom,height*.5),left:side,right:side};
+  const tops=[ui.water,ui.profile].filter(panel=>panel.getClientRects().length).map(panel=>panel.getBoundingClientRect().top);
+  const bottom=height-Math.min(height-80,...tops)+20;
+  return{top:Math.min(100,height*.2),bottom:Math.min(bottom,height*.65),left:side,right:side};
 }
 async function showProfile(){
   const current=route;
   hideCursor();
   ui.profile.hidden=false;
-  ui.profile.classList.toggle('closed',innerHeight<480);
-  ui.profileToggle.setAttribute('aria-expanded',String(innerHeight>=480));
+  fold(ui.profile,innerHeight<480);
   $('#profile-name').textContent=current.name.replace(/\.gpx$/i,'');
   if(!current.profile){
     current.profile=buildProfile(current.lines);
@@ -277,7 +278,77 @@ function moveCursor(distance){
     element.removeAttribute('tabindex');
   }else routeMarker.setLngLat([point.lon,point.lat]);
 }
-ui.profileToggle.onclick=()=>ui.profileToggle.setAttribute('aria-expanded',String(!ui.profile.classList.toggle('closed')));
+// Los dos paneles comparten el pie de la pantalla: al abrir uno se pliega el otro.
+function fold(panel,closed){
+  panel.classList.toggle('closed',closed);
+  panel.querySelector('.profile-toggle').setAttribute('aria-expanded',String(!closed));
+  if(!closed)fold(panel===ui.water?ui.profile:ui.water,true);
+}
+[ui.profile,ui.water].forEach(panel=>panel.querySelector('.profile-toggle').onclick=()=>fold(panel,!panel.classList.contains('closed')));
+function pressWater(on){water.on=on;ui.waterButton.setAttribute('aria-pressed',String(on))}
+async function toggleWater(on=!water.on){
+  if(!mapReady)return;
+  pressWater(on);
+  if(!on)return hideWater();
+  if(!water.data)try{
+    const response=await fetch(WATER_DATA,{signal:AbortSignal.timeout(12000)});
+    if(!response.ok)throw Error(`HTTP ${response.status}`);
+    water.data=await response.json();
+  }catch(error){
+    log('Caminos del agua no disponibles',error.message);
+    pressWater(false);
+    return status('No se han podido abrir los caminos del agua. Revisa la conexión y vuelve a pulsar Agua.','error');
+  }
+  if(!water.on||!mapReady||!ui.water.hidden)return;
+  if(ui.status.classList.contains('ready'))ui.status.classList.add('quiet');
+  showWater(true);
+}
+function hideWater(){
+  ui.water.hidden=true;
+  water.markers.forEach(marker=>marker.remove());
+  water.markers=[];
+  WATER_LAYERS.forEach(id=>map.getLayer(id)&&map.removeLayer(id));
+  if(map.getSource('water'))map.removeSource('water');
+}
+function showWater(frame){
+  // La ruta del usuario queda siempre por encima de los canales.
+  map.addSource('water',{type:'geojson',data:water.data,attribution:'Canales © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
+  const above=map.getLayer('route-shadow')?'route-shadow':undefined;
+  waterLayers(water.selected).forEach(layer=>map.addLayer(layer,above));
+  water.markers=water.data.features.filter(f=>f.geometry.type==='Point').map(({geometry,properties})=>{
+    const channel=CHANNELS[properties.canal],weir=properties.tipo==='azud',title=weir?'Azud de la Acequia de Ordunte':channel.plant;
+    const element=document.createElement('div');
+    element.className=`water-marker ${properties.tipo}`;
+    element.setAttribute('aria-label',title);
+    const detail=weir?'':`<br>${channel.figures}<br><a href="${channel.source[1]}" target="_blank" rel="noreferrer">Fuente: ${channel.source[0]}</a>`;
+    return new maplibregl.Marker({element}).setLngLat(geometry.coordinates).setPopup(new maplibregl.Popup({offset:14,maxWidth:'260px'}).setHTML(`<strong>${title}</strong>${detail}`)).addTo(map);
+  });
+  ui.water.hidden=false;
+  if(frame)explore(true);
+  fold(ui.water,innerHeight<480);
+  selectChannel(water.selected,frame);
+}
+function selectChannel(id,frame=true){
+  water.selected=id;
+  const channel=CHANNELS[id];
+  ui.waterList.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.channel===id)));
+  if(channel){
+    const{open,covered}=channelLength(water.data,id);
+    ui.waterText.innerHTML=`${channel.text} <b>${channel.plant}:</b> ${channel.figures} (<a href="${channel.source[1]}" target="_blank" rel="noreferrer">${channel.source[0]}</a>). <b>Trazado:</b> ${kilometers(open)} a cielo abierto y ${covered<1000?meters(covered):kilometers(covered)} en túnel o tubería.`;
+  }else ui.waterText.textContent='Elige un canal para acercarte y conocer su historia.';
+  Object.entries(waterPaint(id)).forEach(([layer,value])=>map.setPaintProperty(layer,'line-opacity',value));
+  if(frame)map.fitBounds(channelBounds(water.data,id?[id]:WATER_HOME),{padding:routePadding(),pitch:innerHeight<620&&innerWidth<=800?40:id?60:52,bearing:channel?.bearing??-15,maxZoom:15.5,duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:2600});
+}
+ui.waterList.innerHTML=Object.entries(CHANNELS).map(([id,{name}])=>`<button type="button" data-channel="${id}" aria-pressed="false">${name}</button>`).join('');
+ui.waterList.onclick=event=>{const id=event.target.closest('button')?.dataset.channel;if(id&&mapReady)selectChannel(id===water.selected?null:id)};
+ui.waterButton.onclick=()=>toggleWater();
+ui.contentBody.addEventListener('click',event=>{
+  if(!event.target.closest('[data-water]'))return;
+  closeSection();
+  if(!mapReady)status('Los canales se podrán ver cuando esté listo el mapa 3D.','error');
+  else if(water.on){explore(true);fold(ui.water,innerHeight<480);selectChannel(null)}
+  else toggleWater(true);
+});
 const followPointer=event=>{const box=ui.profileChart.getBoundingClientRect();moveCursor((event.clientX-box.left)/box.width*(route?.profile?.distance||0))};
 ui.profileChart.onpointerdown=event=>{ui.profileChart.setPointerCapture(event.pointerId);followPointer(event)};
 ui.profileChart.onpointermove=followPointer;

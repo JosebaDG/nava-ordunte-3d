@@ -44,11 +44,21 @@
     <div class="map-tools" role="group" aria-label="Herramientas del mapa">
       <button id="home" disabled title="Volver al origen"><span>⌾</span><small>Origen</small></button>
       <button id="layer" disabled title="Cambiar visualización"><span>◇</span><small>Relieve</small></button>
+      <button id="water-button" type="button" disabled aria-pressed="false" title="Mostrar u ocultar los caminos del agua"><span>≈</span><small>Agua</small></button>
       <button type="button" data-gpx title="Cargar una ruta GPX"><span>＋</span><small>Ruta</small></button>
       <button id="info-toggle" title="Abrir guía"><span>?</span><small>Guía</small></button>
     </div>
     <div class="dock">
       <aside id="status" class="status loading" role="status" aria-live="polite"><span class="spinner"></span><span id="status-text">Dibujando el territorio…</span></aside>
+      <section id="water" class="profile water" aria-label="Caminos del agua" hidden>
+        <button id="water-toggle" class="profile-toggle" type="button" aria-expanded="true" aria-controls="water-body"><strong>Caminos del agua</strong><i aria-hidden="true"></i></button>
+        <div id="water-body">
+          <div id="water-list" class="water-list" role="group" aria-label="Canales"></div>
+          <p id="water-text" class="water-text" aria-live="polite"></p>
+          <p class="water-legend"><span><i class="open" aria-hidden="true"></i>A cielo abierto</span><span><i class="covered" aria-hidden="true"></i>Túnel o tubería</span></p>
+          <p class="water-safety">El mapa no acredita que el paso esté permitido. Respeta señales y cortes: en 2025 se tramitaron obras en los canales de <a href="https://www.boe.es/diario_boe/txt.php?id=BOE-B-2025-27391" target="_blank" rel="noreferrer">Maltrana</a> y <a href="https://www.boe.es/diario_boe/txt.php?id=BOE-B-2025-29794" target="_blank" rel="noreferrer">Nava</a>.</p>
+        </div>
+      </section>
       <section id="profile" class="profile" aria-label="Perfil de la ruta" hidden>
         <button id="profile-toggle" class="profile-toggle" type="button" aria-expanded="true" aria-controls="profile-body"><strong id="profile-name"></strong><span id="profile-summary"></span><i aria-hidden="true"></i></button>
         <div id="profile-body">
@@ -76,6 +86,7 @@
   <dialog id="diagnostics" class="diagnostics"><form method="dialog"><button aria-label="Cerrar">×</button></form><p class="kicker">Estado del sistema</p><h2>Diagnóstico técnico</h2><pre id="diagnostic-log">Inicio de diagnóstico…</pre><div class="dialog-actions"><button id="retry" type="button">Reintentar 3D</button><button id="copy-log" type="button">Copiar informe</button></div></dialog>
   <noscript>Esta experiencia necesita JavaScript y un navegador moderno.</noscript>
   <script src="profile.js" defer></script>
+  <script src="water.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>
