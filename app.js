@@ -32,6 +32,9 @@ const IGN_CREDIT='Ortofotos PNOA y Sentinel-2 © <a href="https://www.ign.es/">I
 // Este ajuste acerca el color del satélite al de la foto aérea: medido en 25 teselas del valle y suavizado a ojo.
 const SATELLITE_MATCH={'raster-hue-rotate':12,'raster-saturation':-.8,'raster-contrast':.4,'raster-brightness-min':.07};
 const TERRAIN='https://tiles.mapterhorn.com/tilejson.json';
+// El sombreado usa su propia fuente, con teselas de un nivel menos: descarga menos de la mitad sin el desenfoque
+// que aparece a media distancia al compartir la del terreno. El crédito de Mapterhorn llega con terrainSource.
+const SHADE_SOURCE={type:'raster-dem',tiles:['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'],encoding:'terrarium',tileSize:1024,maxzoom:17};
 // Elevación de reserva: servicio oficial del IGN, con menos detalle que Mapterhorn.
 // Desde el nivel 16 y fuera de España responde 200 con teselas inválidas; por eso se fijan maxzoom y bounds.
 const RESERVE_TILES='https://xyz-mdt.idee.es/1.0.0/raster-dem/{z}/{x}/{y}.png';
@@ -41,7 +44,7 @@ const SHADE={photo:.4,relief:.88};
 const SKY={'sky-color':'#6fa3cc','horizon-color':'#ebe6d8','fog-color':'#d2dbd7','sky-horizon-blend':.8,'horizon-fog-blend':.75,'fog-ground-blend':.3,'atmosphere-blend':0};
 // La luz se ancla al terreno: así las sombras no giran con la cámara.
 function hillshade(source){return{id:'hillshade',type:'hillshade',source,paint:{'hillshade-illumination-anchor':'map','hillshade-illumination-direction':235,'hillshade-exaggeration':plainRelief?SHADE.relief:SHADE.photo,'hillshade-shadow-color':'#102927','hillshade-highlight-color':'#f1d9ae'}}}
-function style(){return{version:8,sources:{satellite:{type:'raster',tiles:[CONFIG.orthophoto],tileSize:256,minzoom:6,maxzoom:13,attribution:IGN_CREDIT},pnoa:{type:'raster',tiles:[CONFIG.orthophoto],tileSize:256,minzoom:14,maxzoom:19,attribution:IGN_CREDIT},terrainSource:{type:'raster-dem',url:TERRAIN},hillshadeSource:{type:'raster-dem',url:TERRAIN}},layers:[{id:'background',type:'background',paint:{'background-color':'#173633'}},{id:'satellite',type:'raster',source:'satellite',paint:SATELLITE_MATCH},{id:'orthophoto',type:'raster',source:'pnoa',paint:{'raster-saturation':-.08,'raster-contrast':.08}},hillshade('hillshadeSource')],terrain:{source:'terrainSource',exaggeration:CONFIG.exaggeration},sky:SKY}}
+function style(){return{version:8,sources:{satellite:{type:'raster',tiles:[CONFIG.orthophoto],tileSize:256,minzoom:6,maxzoom:13,attribution:IGN_CREDIT},pnoa:{type:'raster',tiles:[CONFIG.orthophoto],tileSize:256,minzoom:14,maxzoom:19,attribution:IGN_CREDIT},terrainSource:{type:'raster-dem',url:TERRAIN},hillshadeSource:SHADE_SOURCE},layers:[{id:'background',type:'background',paint:{'background-color':'#173633'}},{id:'satellite',type:'raster',source:'satellite',paint:SATELLITE_MATCH},{id:'orthophoto',type:'raster',source:'pnoa',paint:{'raster-saturation':-.08,'raster-contrast':.08}},hillshade('hillshadeSource')],terrain:{source:'terrainSource',exaggeration:CONFIG.exaggeration},sky:SKY}}
 async function start(){
   const run=++attempt;
   destroyMap();
@@ -136,7 +139,7 @@ function watchLayers(current){
     if(reserve!=='checking')ready();
   });
   terrainTimer=setTimeout(()=>{
-    if(loaded.size&&!PRIMARY.some(id=>loaded.has(id)))switchTerrain('Sin teselas tras 10 segundos');
+    if(loaded.size&&!loaded.has('terrainSource'))switchTerrain('Sin teselas tras 10 segundos');
   },10000);
   loadTimer=setTimeout(()=>{
     if(!loaded.size&&failed.size)fallback('Ninguna capa ha respondido a tiempo');
