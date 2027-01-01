@@ -47,7 +47,20 @@
       <button type="button" data-gpx title="Cargar una ruta GPX"><span>＋</span><small>Ruta</small></button>
       <button id="info-toggle" title="Abrir guía"><span>?</span><small>Guía</small></button>
     </div>
-    <aside id="status" class="status loading" role="status" aria-live="polite"><span class="spinner"></span><span id="status-text">Dibujando el territorio…</span></aside>
+    <div class="dock">
+      <aside id="status" class="status loading" role="status" aria-live="polite"><span class="spinner"></span><span id="status-text">Dibujando el territorio…</span></aside>
+      <section id="profile" class="profile" aria-label="Perfil de la ruta" hidden>
+        <button id="profile-toggle" class="profile-toggle" type="button" aria-expanded="true" aria-controls="profile-body"><strong id="profile-name"></strong><span id="profile-summary"></span><i aria-hidden="true"></i></button>
+        <div id="profile-body">
+          <dl class="profile-stats"><div><dt>Distancia</dt><dd id="profile-distance"></dd></div><div><dt>Subida</dt><dd id="profile-ascent"></dd></div><div><dt>Bajada</dt><dd id="profile-descent"></dd></div><div><dt>Altitud</dt><dd id="profile-range"></dd></div></dl>
+          <div id="profile-chart" class="profile-chart" role="slider" tabindex="0" aria-label="Recorrer la ruta" aria-valuemin="0" hidden>
+            <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path id="profile-area"/><path id="profile-line"/></svg>
+            <span id="profile-cursor" class="profile-cursor" hidden></span>
+          </div>
+          <p class="profile-foot"><span id="profile-readout"></span><small id="profile-source"></small></p>
+        </div>
+      </section>
+    </div>
   </main>
 
   <div id="menu-scrim" class="scrim" hidden></div>
@@ -62,6 +75,7 @@
 
   <dialog id="diagnostics" class="diagnostics"><form method="dialog"><button aria-label="Cerrar">×</button></form><p class="kicker">Estado del sistema</p><h2>Diagnóstico técnico</h2><pre id="diagnostic-log">Inicio de diagnóstico…</pre><div class="dialog-actions"><button id="retry" type="button">Reintentar 3D</button><button id="copy-log" type="button">Copiar informe</button></div></dialog>
   <noscript>Esta experiencia necesita JavaScript y un navegador moderno.</noscript>
+  <script src="profile.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>
