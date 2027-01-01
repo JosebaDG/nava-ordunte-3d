@@ -1,8 +1,8 @@
 'use strict';
-const CONFIG={version:'0.4.0',exaggeration:1.22,origin:[-3.269525,43.1545417],overview:{center:[-3.272,43.145],zoom:12.35,pitch:74,bearing:-28},mapLibre:['https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js','https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js'],orthophoto:'https://www.ign.es/wmts/pnoa-ma?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=OI.OrthoimageCoverage&STYLE=default&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg',fallback:'https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:4326&BBOX=43.11,-3.33,43.19,-3.21&WIDTH=1200&HEIGHT=1000&FORMAT=image/jpeg'};
-const SECTIONS={discover:{kicker:'Descubre',title:'Un valle que se revela a cada paso',lead:'Entre los Montes de Ordunte y la Peña de Mena, el paisaje forma un gran anfiteatro natural. Esta experiencia nace para recorrerlo desde el aire y volver después a sus caminos.',cards:[['Sobrevuela','Inclina, gira y acércate al relieve para comprender el territorio.'],['Sigue una ruta','Abre un archivo GPX y contémplalo directamente sobre las montañas.'],['Detente','Los futuros hitos unirán cada lugar con fotografía, vídeo e historia.'],['Comparte','El código y el proceso están abiertos para que la comunidad participe.']],html:'<h3>Sobre el relieve</h3><p>Las alturas se muestran exageradas ×1,22 para que las formas del valle se lean mejor. No es una representación a escala real.</p>'},routes:{kicker:'Rutas',title:'Los caminos cuentan el paisaje',lead:'Senderos familiares, grandes travesías y recorridos históricos se convertirán en relatos geográficos: trazado, desnivel, vistas y memoria del camino.',html:'<h3>Ahora mismo</h3><p>Pulsa <strong>Ruta</strong> en la barra del mapa, en cualquier momento, y selecciona un GPX. Se procesa dentro de tu dispositivo y aparece sobre el relieve sin enviarse a ningún servidor.</p><h3>En construcción</h3><ul><li>Catálogo comunitario de recorridos.</li><li>Perfil de elevación y puntos de interés.</li><li>Vuelos de cámara diseñados para cada ruta.</li><li>Fotografías y vídeos ligados al lugar.</li></ul>'},territory:{kicker:'Territorio',title:'Paisaje, historia y memoria viva',lead:'Calzadas, caminos, canales hidroeléctricos, montes y agua forman una sola historia. El mapa será la puerta de entrada, no el destino final.',cards:[['Paisaje','Relieve, bosque, embalse y vistas que explican el efecto de anfiteatro.'],['Caminos históricos','Calzadas, Camino de Santiago y conexiones antiguas del valle.'],['Ingeniería del agua','Canales y elementos hidroeléctricos integrados en el territorio.'],['Memoria local','Relatos, imágenes y conocimiento aportado con contexto y permiso.']]},project:{kicker:'El proyecto',title:'De la comunidad para la comunidad',lead:'Una plataforma abierta y no comercial para conocer, recorrer y preservar el Valle de Mena con rigor geográfico y una narrativa visual a su altura.',html:'<h3>Principios</h3><ul><li>Datos públicos y atribución visible.</li><li>Verdad geográfica antes que espectáculo.</li><li>Privacidad, seguridad y protección del patrimonio.</li><li>Accesibilidad y funcionamiento progresivo.</li></ul><h3>Participa</h3><p>Sigue el desarrollo y propone mejoras en <a href="https://github.com/JosebaDG/nava-ordunte-3d" target="_blank" rel="noreferrer">GitHub ↗</a>.</p>'},development:{kicker:'Desarrollo abierto',title:'Cada avance quedará documentado',lead:'El repositorio muestra decisiones, experimentos, errores y resultados para que el método pueda aprenderse y reproducirse en otros territorios.',html:'<div class="timeline"><article><b>v0.3 · Experiencia y terreno</b><small>Motor 3D corregido, portada inmersiva, navegación responsiva y GPX local.</small></article><article><b>Siguiente · MDT del CNIG</b><small>Recorte propio, validación altimétrica y niveles de detalle.</small></article><article><b>Después · Maqueta narrativa</b><small>Borde físico, agua, atmósfera y vuelos de cámara.</small></article><article><b>Horizonte · Patrimonio inmersivo</b><small>Rutas editoriales, multimedia y enclaves reconstruidos en 3D.</small></article></div><h3>Documentación</h3><p>Consulta la <a href="https://github.com/JosebaDG/nava-ordunte-3d/blob/main/docs/ROADMAP.md" target="_blank" rel="noreferrer">hoja de ruta completa ↗</a>.</p>'}};
-const $=s=>document.querySelector(s),ui={experience:$('#experience'),status:$('#status'),text:$('#status-text'),log:$('#diagnostic-log'),diagnostics:$('#diagnostics'),map:$('#map'),fallback:$('#fallback'),fallbackImage:$('#fallback-image'),welcome:$('#welcome'),fly:$('#fly'),home:$('#home'),layer:$('#layer'),gpx:$('#gpx'),menu:$('#site-menu'),menuToggle:$('#menu-toggle'),menuClose:$('#menu-close'),menuScrim:$('#menu-scrim'),content:$('#content-panel'),contentBody:$('#content-body'),contentClose:$('#content-close'),contentScrim:$('#content-scrim')};
-let map=null,mapReady=false,plainRelief=false,route=null,attempt=0,loadTimer=0,terrainTimer=0,statusTimer=0;const logs=[],scrimTimers=new Map(),openers=new Map();
+const CONFIG={version:'0.5.0',exaggeration:1.22,origin:[-3.269525,43.1545417],overview:{center:[-3.272,43.145],zoom:12.35,pitch:74,bearing:-28},mapLibre:['https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js','https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js'],orthophoto:'https://www.ign.es/wmts/pnoa-ma?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=OI.OrthoimageCoverage&STYLE=default&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg',fallback:'https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:4326&BBOX=43.11,-3.33,43.19,-3.21&WIDTH=1200&HEIGHT=1000&FORMAT=image/jpeg'};
+const SECTIONS={discover:{kicker:'Descubre',title:'Un valle que se revela a cada paso',lead:'Entre los Montes de Ordunte y la Peña de Mena, el paisaje forma un gran anfiteatro natural. Esta experiencia nace para recorrerlo desde el aire y volver después a sus caminos.',cards:[['Sobrevuela','Inclina, gira y acércate al relieve para comprender el territorio.'],['Sigue una ruta','Abre un archivo GPX y contémplalo directamente sobre las montañas.'],['Detente','Los futuros hitos unirán cada lugar con fotografía, vídeo e historia.'],['Comparte','El código y el proceso están abiertos para que la comunidad participe.']],html:'<h3>Sobre el relieve</h3><p>Las alturas se muestran exageradas ×1,22 para que las formas del valle se lean mejor. No es una representación a escala real.</p>'},routes:{kicker:'Rutas',title:'Los caminos cuentan el paisaje',lead:'Senderos familiares, grandes travesías y recorridos históricos se convertirán en relatos geográficos: trazado, desnivel, vistas y memoria del camino.',html:'<h3>Ahora mismo</h3><p>Pulsa <strong>Ruta</strong> en la barra del mapa, en cualquier momento, y selecciona un GPX. Se procesa dentro de tu dispositivo y aparece sobre el relieve sin enviarse a ningún servidor.</p><p>Verás también su distancia, su desnivel y su perfil: desliza el dedo por la gráfica para seguir el camino en el mapa.</p><h3>En construcción</h3><ul><li>Catálogo comunitario de recorridos.</li><li>Puntos de interés a lo largo del camino.</li><li>Vuelos de cámara diseñados para cada ruta.</li><li>Fotografías y vídeos ligados al lugar.</li></ul>'},territory:{kicker:'Territorio',title:'Paisaje, historia y memoria viva',lead:'Calzadas, caminos, canales hidroeléctricos, montes y agua forman una sola historia. El mapa será la puerta de entrada, no el destino final.',cards:[['Paisaje','Relieve, bosque, embalse y vistas que explican el efecto de anfiteatro.'],['Caminos históricos','Calzadas, Camino de Santiago y conexiones antiguas del valle.'],['Ingeniería del agua','Canales y elementos hidroeléctricos integrados en el territorio.'],['Memoria local','Relatos, imágenes y conocimiento aportado con contexto y permiso.']]},project:{kicker:'El proyecto',title:'De la comunidad para la comunidad',lead:'Una plataforma abierta y no comercial para conocer, recorrer y preservar el Valle de Mena con rigor geográfico y una narrativa visual a su altura.',html:'<h3>Principios</h3><ul><li>Datos públicos y atribución visible.</li><li>Verdad geográfica antes que espectáculo.</li><li>Privacidad, seguridad y protección del patrimonio.</li><li>Accesibilidad y funcionamiento progresivo.</li></ul><h3>Participa</h3><p>Sigue el desarrollo y propone mejoras en <a href="https://github.com/JosebaDG/nava-ordunte-3d" target="_blank" rel="noreferrer">GitHub ↗</a>.</p>'},development:{kicker:'Desarrollo abierto',title:'Cada avance quedará documentado',lead:'El repositorio muestra decisiones, experimentos, errores y resultados para que el método pueda aprenderse y reproducirse en otros territorios.',html:'<div class="timeline"><article><b>v0.3 · Experiencia y terreno</b><small>Motor 3D corregido, portada inmersiva, navegación responsiva y GPX local.</small></article><article><b>Siguiente · MDT del CNIG</b><small>Recorte propio, validación altimétrica y niveles de detalle.</small></article><article><b>Después · Maqueta narrativa</b><small>Borde físico, agua, atmósfera y vuelos de cámara.</small></article><article><b>Horizonte · Patrimonio inmersivo</b><small>Rutas editoriales, multimedia y enclaves reconstruidos en 3D.</small></article></div><h3>Documentación</h3><p>Consulta la <a href="https://github.com/JosebaDG/nava-ordunte-3d/blob/main/docs/ROADMAP.md" target="_blank" rel="noreferrer">hoja de ruta completa ↗</a>.</p>'}};
+const $=s=>document.querySelector(s),ui={experience:$('#experience'),status:$('#status'),text:$('#status-text'),log:$('#diagnostic-log'),diagnostics:$('#diagnostics'),map:$('#map'),fallback:$('#fallback'),fallbackImage:$('#fallback-image'),welcome:$('#welcome'),fly:$('#fly'),home:$('#home'),layer:$('#layer'),gpx:$('#gpx'),menu:$('#site-menu'),menuToggle:$('#menu-toggle'),menuClose:$('#menu-close'),menuScrim:$('#menu-scrim'),content:$('#content-panel'),contentBody:$('#content-body'),contentClose:$('#content-close'),contentScrim:$('#content-scrim'),profile:$('#profile'),profileToggle:$('#profile-toggle'),profileChart:$('#profile-chart'),profileCursor:$('#profile-cursor'),profileReadout:$('#profile-readout')};
+let map=null,routeMarker=null,cursorDistance=null,mapReady=false,plainRelief=false,route=null,attempt=0,loadTimer=0,terrainTimer=0,statusTimer=0;const logs=[],scrimTimers=new Map(),openers=new Map();
 function log(message,data){const line=`${new Date().toLocaleTimeString('es-ES')} · ${message}${data?` · ${String(data)}`:''}`;logs.push(line);ui.log.textContent=logs.join('\n');console.info('[Nava 3D]',message,data||'')}
 function status(message,type='loading'){
   clearTimeout(statusTimer);
@@ -16,7 +16,7 @@ function controls(on){[ui.fly,ui.home,ui.layer].forEach(b=>b.disabled=!on)}
 function webGL(){try{const c=document.createElement('canvas'),gl=c.getContext('webgl2')||c.getContext('webgl');log(gl?`WebGL disponible: ${gl.getParameter(gl.VERSION)}`:'WebGL no disponible');return Boolean(gl)}catch(error){log('Comprobación gráfica fallida',error.message);return false}}
 function loadScript(url,timeout=9000){return new Promise((resolve,reject)=>{const s=document.createElement('script'),timer=setTimeout(()=>{s.remove();reject(Error(`Tiempo agotado: ${url}`))},timeout);s.src=url;s.async=true;s.crossOrigin='anonymous';s.onload=()=>{clearTimeout(timer);resolve(url)};s.onerror=()=>{clearTimeout(timer);s.remove();reject(Error(`No responde: ${url}`))};document.head.appendChild(s)})}
 async function ensureMapLibre(){if(window.maplibregl?.Map)return;for(const source of CONFIG.mapLibre){try{status('Preparando la vista tridimensional…');await loadScript(source);if(window.maplibregl?.Map){log('Motor cargado',source);return}}catch(error){log('Fuente alternativa necesaria',error.message)}}throw Error('No ha sido posible cargar el motor cartográfico.')}
-function destroyMap(){clearTimeout(loadTimer);clearTimeout(terrainTimer);mapReady=false;if(map){try{map.remove()}catch(error){log('Cierre del mapa incompleto',error.message)}map=null}}
+function destroyMap(){clearTimeout(loadTimer);clearTimeout(terrainTimer);mapReady=false;routeMarker=null;ui.profile.hidden=true;if(map){try{map.remove()}catch(error){log('Cierre del mapa incompleto',error.message)}map=null}}
 function fallback(reason){
   log('Vista alternativa activada',reason);
   destroyMap();
@@ -124,6 +124,8 @@ function watchLayers(current){
   });
   current.on('error',event=>{
     log('Incidencia de capa',event?.error?.message||'Error cartográfico');
+    // MapLibre solo avisa de la carga al dibujar; si lo último que llega es un fallo, hay que pedirle otro fotograma.
+    if(!mapReady)current.triggerRepaint();
     if(!event.sourceId)return;
     if(PRIMARY.includes(event.sourceId)&&reserve!=='failed'){
       // Un fallo del índice deja el relieve sin teselas; los fallos sueltos solo cuentan si se encadenan.
@@ -155,8 +157,137 @@ function explore(on){
 }
 function move(target,hide=true){if(!mapReady)return;if(hide)explore(true);const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;map[reduced?'jumpTo':'flyTo']({...target,duration:reduced?0:(target.duration||2600),essential:true})}
 function origin(){explore(false);move({center:CONFIG.origin,zoom:13.45,pitch:66,bearing:-22,duration:2600},false)}
-function parseGPX(text){const xml=new DOMParser().parseFromString(text,'application/xml');if(xml.querySelector('parsererror'))throw Error('El archivo no contiene XML válido.');let groups=[...xml.getElementsByTagName('trkseg')].map(s=>[...s.getElementsByTagName('trkpt')]);if(!groups.length)groups=[[...xml.getElementsByTagName('rtept')]];const lines=groups.map(g=>g.map(p=>[parseFloat(p.getAttribute('lon')),parseFloat(p.getAttribute('lat'))]).filter(([x,y])=>Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x)<=180&&Math.abs(y)<=90)).filter(line=>line.length>1);if(!lines.length)throw Error('No se han encontrado puntos de ruta.');return lines}
-function drawRoute(lines,name){const data={type:'FeatureCollection',features:lines.map(coordinates=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates}}))};if(map.getSource('route'))map.getSource('route').setData(data);else{map.addSource('route',{type:'geojson',data});map.addLayer({id:'route-shadow',type:'line',source:'route',paint:{'line-color':'#071c1b','line-width':10,'line-opacity':.72},layout:{'line-cap':'round','line-join':'round'}});map.addLayer({id:'route',type:'line',source:'route',paint:{'line-color':'#ffd08d','line-width':5},layout:{'line-cap':'round','line-join':'round'}})}const bounds=new maplibregl.LngLatBounds();lines.flat().forEach(p=>bounds.extend(p));explore(true);map.fitBounds(bounds,{padding:70,pitch:58,maxZoom:15,duration:2400});status(`Ruta “${name}” abierta en el mapa.`,'ready')}
+function parseGPX(text){const xml=new DOMParser().parseFromString(text,'application/xml');if(xml.querySelector('parsererror'))throw Error('El archivo no contiene XML válido.');let groups=[...xml.getElementsByTagName('trkseg')].map(s=>[...s.getElementsByTagName('trkpt')]);if(!groups.length)groups=[[...xml.getElementsByTagName('rtept')]];const lines=groups.map(g=>g.map(p=>[parseFloat(p.getAttribute('lon')),parseFloat(p.getAttribute('lat')),parseFloat(p.getElementsByTagName('ele')[0]?.textContent)]).filter(([x,y])=>Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x)<=180&&Math.abs(y)<=90)).filter(line=>line.length>1);if(!lines.length)throw Error('No se han encontrado puntos de ruta.');return lines}
+function drawRoute(lines,name){const data={type:'FeatureCollection',features:lines.map(coordinates=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:coordinates.map(([lon,lat])=>[lon,lat])}}))};if(map.getSource('route'))map.getSource('route').setData(data);else{map.addSource('route',{type:'geojson',data});map.addLayer({id:'route-shadow',type:'line',source:'route',paint:{'line-color':'#071c1b','line-width':10,'line-opacity':.72},layout:{'line-cap':'round','line-join':'round'}});map.addLayer({id:'route',type:'line',source:'route',paint:{'line-color':'#ffd08d','line-width':5},layout:{'line-cap':'round','line-join':'round'}})}const bounds=new maplibregl.LngLatBounds();lines.flat().forEach(([lon,lat])=>bounds.extend([lon,lat]));explore(true);showProfile();map.fitBounds(bounds,{padding:routePadding(),pitch:58,maxZoom:15,duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:2400});status(`Ruta “${name}” abierta en el mapa.`,'ready')}
+const HEIGHT_SOURCES=[
+  {name:'Mapterhorn',url:(z,t)=>`https://tiles.mapterhorn.com/${z}/${t}.webp`,height:(r,g,b)=>r*256+g+b/256-32768},
+  {name:'IGN (MDT05)',url:(z,t)=>`https://xyz-mdt.idee.es/1.0.0/raster-dem/${z}/${t}.png`,height:(r,g,b)=>(r*65536+g*256+b)*.1-10000}
+];
+// Algunos navegadores alteran los píxeles leídos para evitar el rastreo; con ellos las alturas serían falsas.
+function readsExactPixels(){
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=16;
+  const context=canvas.getContext('2d',{willReadFrequently:true}),sample=context.createImageData(16,16);
+  for(let i=0;i<sample.data.length;i++)sample.data[i]=i%4===3?255:i*37%256;
+  context.putImageData(sample,0,0);
+  return context.getImageData(0,0,16,16).data.every((value,i)=>value===sample.data[i]);
+}
+async function loadTile(source,zoom,tile){
+  const response=await fetch(source.url(zoom,tile),{signal:AbortSignal.timeout(12000)});
+  if(!response.ok)throw Error(`HTTP ${response.status}`);
+  const bitmap=await createImageBitmap(await response.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
+  if(bitmap.width!==512||bitmap.height!==512)throw Error('Tesela de elevación no válida');
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=512;
+  const context=canvas.getContext('2d',{willReadFrequently:true});
+  context.drawImage(bitmap,0,0);
+  bitmap.close();
+  return context.getImageData(0,0,512,512).data;
+}
+// Para rutas sin altitud: la lee de las mismas teselas del relieve, sin la exageración vertical del mapa.
+async function heightsFromTerrain(lines){
+  if(!readsExactPixels())throw Error('El navegador altera la lectura de imágenes');
+  const dense=densify(lines),best=profileZoom(dense);
+  let failure;
+  for(const source of HEIGHT_SOURCES)for(const zoom of new Set([best,Math.min(best,12)])){
+    try{
+      const tiles=new Map(await Promise.all([...tilesFor(dense,zoom)].map(async tile=>[tile,await loadTile(source,zoom,tile)])));
+      return{name:source.name,lines:applyHeights(dense,zoom,(tile,x,y)=>{const data=tiles.get(tile),i=(y*512+x)*4;return source.height(data[i],data[i+1],data[i+2])})};
+    }catch(error){failure=error;log(`Altitud de la ruta: ${source.name} no disponible`,error.message)}
+  }
+  throw failure;
+}
+const meters=value=>`${Math.round(value).toLocaleString('es-ES')} m`;
+const kilometers=value=>`${(value/1000).toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1})} km`;
+function routePadding(){
+  const{clientWidth:width,clientHeight:height}=ui.map,side=Math.min(70,width*.15);
+  const bottom=height-ui.profile.getBoundingClientRect().top+20;
+  return{top:Math.min(100,height*.2),bottom:Math.min(bottom,height*.5),left:side,right:side};
+}
+async function showProfile(){
+  const current=route;
+  hideCursor();
+  ui.profile.hidden=false;
+  ui.profile.classList.toggle('closed',innerHeight<480);
+  ui.profileToggle.setAttribute('aria-expanded',String(innerHeight>=480));
+  $('#profile-name').textContent=current.name.replace(/\.gpx$/i,'');
+  if(!current.profile){
+    current.profile=buildProfile(current.lines);
+    current.source='Altitud del GPX';
+    if(!current.profile.known){
+      renderProfile(current.profile,'Calculando la altitud…');
+      try{
+        const result=await heightsFromTerrain(current.lines);
+        current.profile=buildProfile(result.lines);
+        current.source=`Altitud estimada · ${result.name}`;
+      }catch(error){
+        log('Altitud de la ruta no disponible',error.message);
+        current.source='Altitud no disponible: el GPX no la incluye';
+      }
+      if(route!==current)return;
+    }
+  }
+  renderProfile(current.profile,current.source);
+}
+function profileShape(profile){
+  const span=Math.max(60,profile.max-profile.min),base=(profile.max+profile.min-span)/2;
+  return e=>94-(e-base)/span*86;
+}
+function renderProfile(profile,source){
+  const height=profile.known?meters:()=>'—';
+  $('#profile-distance').textContent=kilometers(profile.distance);
+  $('#profile-ascent').textContent=height(profile.ascent);
+  $('#profile-descent').textContent=height(profile.descent);
+  $('#profile-range').textContent=profile.known?`${Math.round(profile.min).toLocaleString('es-ES')}–${meters(profile.max)}`:'—';
+  $('#profile-summary').textContent=`${kilometers(profile.distance)}${profile.known?` · ↑ ${meters(profile.ascent)}`:''}`;
+  $('#profile-source').textContent=source;
+  ui.profileChart.hidden=!profile.known||!profile.distance;
+  ui.profileReadout.textContent='';
+  if(ui.profileChart.hidden)return;
+  ui.profileReadout.textContent='Desliza para seguir la ruta';
+  const y=profileShape(profile),x=d=>d/profile.distance*1000;
+  const parts=profile.segments.map(points=>{
+    const from=points[0].d,to=points[points.length-1].d,n=Math.max(1,Math.ceil((to-from)/profile.distance*400));
+    const own={...profile,segments:[points]};
+    return{from,to,line:Array.from({length:n+1},(_,i)=>{const d=from+(to-from)*i/n;return`${x(d).toFixed(1)},${y(pointAt(own,d).e).toFixed(1)}`}).join('L')};
+  });
+  $('#profile-line').setAttribute('d',parts.map(p=>`M${p.line}`).join(''));
+  $('#profile-area').setAttribute('d',parts.map(p=>`M${x(p.from).toFixed(1)},100L${p.line}L${x(p.to).toFixed(1)},100Z`).join(''));
+  ui.profileChart.setAttribute('aria-valuemax',Math.round(profile.distance));
+  ui.profileChart.setAttribute('aria-valuenow',0);
+  ui.profileChart.setAttribute('aria-valuetext',`Inicio, ${meters(pointAt(profile,0).e)} de altitud`);
+}
+function hideCursor(){cursorDistance=null;ui.profileCursor.hidden=true;routeMarker?.remove();routeMarker=null}
+function moveCursor(distance){
+  const profile=route?.profile;
+  if(!mapReady||!profile?.known)return;
+  const point=pointAt(profile,distance),text=`Km ${(point.d/1000).toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1})} · ${meters(point.e)}`;
+  cursorDistance=point.d;
+  ui.profileCursor.hidden=false;
+  ui.profileCursor.style.left=`${point.d/profile.distance*100}%`;
+  ui.profileCursor.style.setProperty('--y',`${profileShape(profile)(point.e)}%`);
+  ui.profileReadout.textContent=text;
+  ui.profileChart.setAttribute('aria-valuenow',Math.round(point.d));
+  ui.profileChart.setAttribute('aria-valuetext',text);
+  if(!routeMarker){
+    const element=document.createElement('div');
+    element.className='route-marker';
+    element.setAttribute('aria-hidden','true');
+    routeMarker=new maplibregl.Marker({element}).setLngLat([point.lon,point.lat]).addTo(map);
+    element.removeAttribute('tabindex');
+  }else routeMarker.setLngLat([point.lon,point.lat]);
+}
+ui.profileToggle.onclick=()=>ui.profileToggle.setAttribute('aria-expanded',String(!ui.profile.classList.toggle('closed')));
+const followPointer=event=>{const box=ui.profileChart.getBoundingClientRect();moveCursor((event.clientX-box.left)/box.width*(route?.profile?.distance||0))};
+ui.profileChart.onpointerdown=event=>{ui.profileChart.setPointerCapture(event.pointerId);followPointer(event)};
+ui.profileChart.onpointermove=followPointer;
+ui.profileChart.onkeydown=event=>{
+  const total=route?.profile?.distance||0,now=cursorDistance||0;
+  const next={ArrowRight:now+total/100,ArrowUp:now+total/100,ArrowLeft:now-total/100,ArrowDown:now-total/100,PageUp:now+total/10,PageDown:now-total/10,Home:0,End:total}[event.key];
+  if(next===undefined)return;
+  event.preventDefault();
+  moveCursor(next);
+};
 async function openRoute(file){
   try{
     route={lines:parseGPX(await file.text()),name:file.name};

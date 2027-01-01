@@ -2,13 +2,13 @@
 
 Laboratorio **abierto, comunitario y no comercial** para narrar Nava de Ordunte y el Valle de Mena mediante relieve 3D, ortofotografía pública, rutas GPX, fotografía, vídeo y futuros enclaves reconstruidos en 3D.
 
-> Estado: **MVP v0.4.0 — terreno 3D con reserva oficial, atmósfera, GPX local y diagnóstico**. No es todavía la maqueta artística final. La matriz de navegadores y los tiempos del hito M0.3 siguen pendientes.
+> Estado: **MVP v0.5.0 — terreno 3D con reserva oficial, atmósfera, GPX local con perfil de elevación y diagnóstico**. No es todavía la maqueta artística final. La matriz de navegadores y los tiempos del hito M0.3 siguen pendientes.
 
 ## Ver el prototipo
 
 **Web:** https://josebadg.github.io/nava-ordunte-3d/
 
-La aplicación carga un terreno interactivo alrededor de la plaza de Nava de Ordunte, permite revelar el valle con una cámara inclinada, alternar ortofoto/relieve y abrir un GPX sin subirlo a ningún servidor.
+La aplicación carga un terreno interactivo alrededor de la plaza de Nava de Ordunte, permite revelar el valle con una cámara inclinada, alternar ortofoto/relieve y abrir un GPX sin subirlo a ningún servidor, con su distancia, su desnivel y su perfil de elevación.
 
 ## La ambición
 
@@ -36,6 +36,17 @@ MapLibre se carga con **dos CDN alternativos**. Si ambos fallan, WebGL no está 
 El relieve se muestra con una **exageración vertical de ×1,22**, indicada también en el propio mapa. La luz del sombreado queda fija al terreno (desde el suroeste), así que las sombras no giran con la cámara. El cielo y la bruma son decorativos: no representan una hora ni una meteorología reales.
 
 Si Mapterhorn falla o no entrega teselas en 10 segundos, el mapa comprueba la reserva del IGN y, si responde, cambia a ella y lo avisa. La reserva cubre el valle y su entorno (de 5,4° O a 2° O y de 41,7° N a 43,6° N); fuera de esa zona el terreno se ve plano. **Reintentar 3D** vuelve a probar Mapterhorn.
+
+### Perfil de elevación
+
+Al abrir un GPX, la página calcula en el propio navegador la distancia, la subida, la bajada y las altitudes mínima y máxima, y dibuja el perfil. Al recorrer la gráfica con el ratón, el dedo o las flechas del teclado, un punto marca el lugar en el mapa.
+
+- **Origen de la altitud.** Se usa la del propio GPX si la incluye al menos el 90 % de sus puntos. Si no, se estima con las teselas de Mapterhorn o, si fallan, con las del IGN. El panel indica siempre cuál se ha usado. Si ninguna responde, solo se muestra la distancia.
+- **Método.** Cada altitud se promedia con las de los puntos a menos de 30 m y solo cuentan los desniveles de 5 m o más, para no sumar el ruido del GPS. Los saltos entre tramos separados no suman distancia ni desnivel. La exageración ×1,22 del mapa no afecta a las cifras.
+- **Límites.** Otras aplicaciones usan otros filtros y darán desniveles distintos. La altitud estimada es la del terreno, así que se equivoca en puentes y túneles, y donde el trazado se aparta del camino real. La distancia es horizontal.
+- **Privacidad.** El archivo no se envía. Al mostrar la ruta, los servidores de mapas reciben la dirección IP y las teselas de la zona; si falta la altitud, también se piden las teselas de elevación por las que pasa.
+
+El cálculo está en `profile.js`.
 
 ## Fuentes y atribución
 
@@ -77,7 +88,8 @@ No se utilizan teselas de Google. Antes de incorporar una fuente nueva se docume
 ### Fase 3 — Rutas narrativas
 
 - [ ] Catálogo versionado de rutas y metadatos.
-- [ ] Perfil de elevación, distancia, desnivel y puntos de interés.
+- [x] Perfil de elevación, distancia y desnivel.
+- [ ] Puntos de interés.
 - [ ] Editor de hitos, fotografías y fragmentos de vídeo.
 - [ ] Travelings diseñados, no simples seguimientos automáticos del GPX.
 - [ ] Modo accesible sin animación y ficha descargable de cada ruta.
@@ -109,6 +121,12 @@ python3 -m http.server 8080
 ```
 
 Abre `http://localhost:8080`. La aplicación necesita Internet mientras use los servicios remotos de imagen y elevación.
+
+Para comprobar el cálculo del perfil, con Node.js (probado con la versión 26) y sin instalar nada más:
+
+```bash
+node --test tests/*.test.js
+```
 
 ## Cómo colaborar
 

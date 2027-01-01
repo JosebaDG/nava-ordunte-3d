@@ -12,9 +12,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Validate JavaScript syntax
-        run: node --check app.js
+        run: node --check app.js && node --check profile.js
+      - name: Test route profile
+        run: node --test tests/*.test.js
       - name: Check required files
-        run: test -s index.html && test -s styles.css && test -s README.md
+        run: test -s index.html && test -s profile.js && test -s styles.css && test -s README.md
       - name: Check MapLibre CDN
         run: curl --fail --location --silent --show-error --max-time 25 --range 0-1024 https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js >/dev/null
       - name: Check terrain metadata
