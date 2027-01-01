@@ -21,7 +21,7 @@
 
 ## Backlog inmediato
 
-1. Resolver el bloqueo de carga observado en Safari móvil.
+1. Situar el Mirador de Ordunte y añadirlo al recorrido.
 2. Añadir una comprobación periódica de CDN, WMTS PNOA y elevación.
 3. Crear un prototipo de terreno local pequeño alrededor de la plaza.
 4. Definir el polígono narrativo con vistas a Ordunte y Peña de Mena.
