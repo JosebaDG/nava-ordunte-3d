@@ -23,6 +23,7 @@ NAVA = (-3.269525, 43.1545417)
 NAVA_CODE = '09410003303'  # El IGN llama «Nava» al núcleo principal de Nava de Ordunte.
 RIVERS = {'ordunte': (171844429, 171844428), 'cadagua': (158054542, 902182522)}
 RESERVOIR, BARS = 49166201, 56
+CHANNELS = 'entrambasaguas', 'maltrana', 'nava'  # Vuelos de «Seguir el agua»; el trazado está en data/agua.geojson.
 
 
 def read(url, data=None):
@@ -154,6 +155,12 @@ def silhouette(grid, line):
     return {'km': round(distance[-1] / 1000, 1), 'alturas': [round(height(grid, *p)) for p in zip(lon, lat)]}
 
 
+def channel(name):
+    with open(os.path.join(ROOT, 'agua.geojson'), encoding='utf-8') as file:
+        parts = [f['geometry']['coordinates'] for f in json.load(file)['features'] if f['geometry']['type'] == 'LineString' and f['properties']['canal'] == name]
+    return [p for part in parts for p in part]
+
+
 def across(lon, lat, meters, vertical=False):
     span = meters / 2 / (111195 if vertical else 111195 * math.cos(math.radians(lat)))
     return [[lon, lat + span], [lon, lat - span]] if vertical else [[lon - span, lat], [lon + span, lat]]
@@ -196,7 +203,8 @@ def main():
     features = [feature(name, contour(grid, *peak), cota=peak[2]) for name, peak in PEAKS.items()]
     features += [feature('pena', ridge), feature('nava', simple([p[:2] for p in ring]))]
     lines = {**{name: across(lon, lat, 4000) for name, (lon, lat, _) in PEAKS.items()}, **rivers, 'pena': ridge,
-             'embalse': across(-3.3, 43.1505, 7000, True), 'nava': [[NAVA[0], 43.2], [NAVA[0], 43.055]]}
+             'embalse': across(-3.3, 43.1505, 7000, True), 'nava': [[NAVA[0], 43.2], [NAVA[0], 43.055]],
+             **{'agua-' + name: channel(name) for name in CHANNELS}}
     save('hitos-relieve.json', license='CC-BY-4.0', attribution='Obra derivada de MDT y núcleos de población CC-BY 4.0 scne.es', features=features,
          siluetas={name: silhouette(grid, line) for name, line in lines.items()})
     for name, (lon, lat, _) in PEAKS.items():

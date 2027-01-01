@@ -2,13 +2,13 @@
 
 Laboratorio **abierto, comunitario y no comercial** para narrar Nava de Ordunte y el Valle de Mena mediante relieve 3D, ortofotografía pública, rutas GPX, fotografía, vídeo y futuros enclaves reconstruidos en 3D.
 
-> Estado: **MVP v0.7.0 — terreno 3D con reserva oficial, atmósfera, recorrido por los hitos del valle, caminos del agua, GPX local con perfil de elevación y diagnóstico**. No es todavía la maqueta artística final. La matriz de navegadores y los tiempos del hito M0.3 siguen pendientes.
+> Estado: **MVP v0.8.0 — terreno 3D con reserva oficial, atmósfera, recorrido sonoro por los hitos del valle, vuelos sobre los caminos del agua, GPX local con perfil de elevación y diagnóstico**. No es todavía la maqueta artística final. La matriz de navegadores y los tiempos del hito M0.3 siguen pendientes.
 
 ## Ver el prototipo
 
 **Web:** https://josebadg.github.io/nava-ordunte-3d/
 
-La aplicación carga un terreno interactivo alrededor de la plaza de Nava de Ordunte, permite revelar el valle con una cámara inclinada, alternar ortofoto/relieve, recorrer ocho hitos del valle, encender los canales del valle y abrir un GPX sin subirlo a ningún servidor, con su distancia, su desnivel y su perfil de elevación.
+La aplicación carga un terreno interactivo alrededor de la plaza de Nava de Ordunte, permite revelar el valle con una cámara inclinada, alternar ortofoto/relieve, recorrer ocho hitos del valle, volar sobre sus canales y abrir un GPX sin subirlo a ningún servidor, con su distancia, su desnivel y su perfil de elevación.
 
 ## La ambición
 
@@ -31,6 +31,7 @@ El objetivo no es dibujar una línea sobre un mapa genérico. Queremos construir
 | Rutas | GPX leído en el navegador | Privacidad y prototipado sin backend |
 | Canales | `data/agua.geojson`, extraído de OpenStreetMap | Red hidráulica del valle sin servicios nuevos en tiempo de ejecución |
 | Hitos | `data/hitos-relieve.json` (IGN) y `data/hitos-osm.json` (OpenStreetMap) | Contornos y siluetas generados con un script reproducible |
+| Sonido | Web Audio, generado en `sonido.js` | Sin grabaciones, descargas ni micrófono |
 | Hosting | GitHub Pages | Código y proceso públicos |
 
 MapLibre se carga con **dos CDN alternativos**. Si ambos fallan, WebGL no está disponible o no responde ninguna capa, la página muestra una ortofoto oficial de respaldo y un diagnóstico copiable, en lugar de quedarse vacía.
@@ -52,15 +53,17 @@ El cálculo está en `profile.js`.
 
 ### El valle en escena
 
-**Recorrer el valle**, en la portada, y **Hitos**, en la barra, abren un recorrido por Nava, el pantano de Ordunte, Kolitza, Baljerri, Zalama, el nacimiento del Ordunte, la Peña de Mena y el nacimiento del Cadagua. En cada parada la cámara vuela hasta el lugar, el resto del mapa se oscurece, el perímetro se dibuja solo y aparecen la ficha, el perfil y el texto.
+**Recorrer el valle**, en la portada, y **Hitos**, en la barra, abren un recorrido por Nava, el pantano de Ordunte, Kolitza, Baljerri, Zalama, el nacimiento del Ordunte, la Peña de Mena y el nacimiento del Cadagua. En cada parada la cámara vuela hasta el lugar, el resto del mapa se oscurece, el perímetro se dibuja solo y aparecen la ficha, el perfil y el texto. Después de los ocho hitos, el recorrido sigue el agua en tres vuelos.
 
 - **Mandos.** Anterior, pausa y siguiente, o las flechas del teclado; **Esc** cierra. Al mover el mapa, el recorrido se pausa y la cámara queda libre.
 - **Perímetros.** El de cada cima es una curva de nivel elegida para que se reconozca su forma: 1.200 m en Zalama, 940 m en Baljerri y 800 m en Kolitza. No son límites oficiales. En la Peña se dibuja la cresta entre Peña Mayor y Castro Grande.
 - **Cifras.** Cada dato de la ficha enlaza a su fuente. Las publicaciones no coinciden en la altitud de Peña Mayor; se muestra la del relieve del IGN, «unos 1.255 m». La distancia desde Nava es en línea recta.
-- **Movimiento reducido.** Si el sistema lo pide, no hay vuelos ni giros y el recorrido empieza en pausa.
+- **Escáner.** El perímetro, el barrido del terreno y las filas de la ficha avanzan al compás de las palabras. Es un efecto visual: no mide nada en ese momento.
+- **Sonido.** Empieza al pulsar el botón, nunca antes, y se silencia con el icono del altavoz. Viento, agua, campana, cuernos y yunque son sintéticos, no grabaciones del valle. La preferencia no se guarda.
+- **Movimiento reducido.** Si el sistema lo pide, no hay vuelos, giros ni escáner, el recorrido empieza en pausa y cada canal se muestra entero.
 - **Pendiente.** El Mirador de Ordunte no está incluido: falta una posición verificable.
 
-Las fichas están en `hitos.js`, el controlador en `escena.js` y el aspecto en `escena.css`. Los datos se generan con `tools/hitos.py`; fuentes y método en [`data/README.md`](data/README.md).
+Las fichas están en `hitos.js`, el controlador en `escena.js`, los vuelos en `vuelo.js`, el sonido en `sonido.js` y el aspecto en `escena.css`. Los datos se generan con `tools/hitos.py`; fuentes y método en [`data/README.md`](data/README.md).
 
 ### Caminos del agua
 
@@ -71,7 +74,13 @@ El botón **Agua** muestra los canales de las centrales de Maltrana, Nava, Ahedi
 - **Límites.** El túnel del trasvase es una línea recta de unos 2 km, mientras que el [CEDEX](https://www.miteco.gob.es/content/dam/miteco/es/agua/temas/planificacion-hidrologica/CEH-CEDEX_Trasvases_en_Espa%C3%B1a.pdf) da 1.030 m de túnel: su posición es aproximada.
 - **Paso.** OpenStreetMap recoge sendas o pistas junto a los canales, pero eso no acredita que el paso esté permitido. Hay que respetar señales y cortes.
 
-El código está en `water.js`.
+**Seguir el agua**, en ese mismo panel, vuela sobre tres canales: de Entrambasaguas a Maltrana, de Maltrana a Nava y de Nava a Ahedillo, 8,4 km en total según OpenStreetMap. Al llegar a cada central se abre su ficha.
+
+- **Altitud en vuelo.** Es la del terreno según el IGN, no la del agua: sobre el túnel de Ahedillo marca el monte que tiene encima.
+- **Salto de Nava.** La ficha del vuelo usa 26 m. El relieve del IGN baja unos 26 m al final del canal, lo que concuerda con esa cifra y no con la de 52 m.
+- **Ferrería de Cerezo.** La fecha, hacia el siglo XV, es una estimación del [estudio citado](https://uvadoc.uva.es/bitstream/handle/10324/8598/TFG_F_2014_139.pdf?sequence=1&isAllowed=y).
+
+El panel está en `water.js` y los vuelos en `vuelo.js`.
 
 ## Fuentes y atribución
 
@@ -119,7 +128,7 @@ No se utilizan teselas de Google. Antes de incorporar una fuente nueva se docume
 - [ ] Catálogo versionado de rutas y metadatos.
 - [x] Perfil de elevación, distancia y desnivel.
 - [x] Caminos del agua: canales, túneles y centrales.
-- [ ] Vuelo de cámara «Seguir el agua».
+- [x] Vuelo de cámara «Seguir el agua».
 - [x] Hitos del valle con recorrido guiado.
 - [ ] Mirador de Ordunte y otros puntos de interés.
 - [ ] Editor de hitos, fotografías y fragmentos de vídeo.
@@ -154,7 +163,7 @@ python3 -m http.server 8080
 
 Abre `http://localhost:8080`. La aplicación necesita Internet mientras use los servicios remotos de imagen y elevación.
 
-Para comprobar el cálculo del perfil y los datos de los canales y los hitos, con Node.js (probado con la versión 26) y sin instalar nada más:
+Para comprobar el cálculo del perfil y los datos de los canales, los hitos y los vuelos, con Node.js (probado con la versión 26) y sin instalar nada más:
 
 ```bash
 node --test tests/*.test.js
